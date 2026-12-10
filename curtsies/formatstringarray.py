@@ -261,29 +261,26 @@ def fsarray(
 ) -> FSArray:
     """fsarray(list_of_FmtStrs_or_strings, width=None) -> FSArray
 
-    Returns a new FSArray of width of the maximum size of the provided
-    strings, or width provided, and height of the number of strings provided.
-    If a width is provided, raises a ValueError if any of the strings
-    are of length greater than this width"""
+    Returns a new FSArray with one row per string. The width is the number
+    of display columns in the widest row, or the supplied width. Raises
+    ValueError if a row exceeds the supplied width. For text without a
+    calculable display width, use its string length.
+    """
+    rows = [s if isinstance(s, FmtStr) else fmtstr(s, *args, **kwargs) for s in strings]
+    max_width = 0
+    for row in rows:
+        try:
+            row_width = row.width
+        except ValueError:
+            row_width = len(row)
+        max_width = max(max_width, row_width)
 
-    strings = list(strings)
-    if width is not None:
-        if strings and any(len(s) > width for s in strings):
-            raise ValueError(f"Those strings won't fit for width {width}")
-    else:
-        width = max(len(s) for s in strings) if strings else 0
-    arr = FSArray(len(strings), width, *args, **kwargs)
-    rows = [
-        fs.setslice_with_length(0, len(s), s, width)
-        for fs, s in zip(
-            arr.rows,
-            (
-                s if isinstance(s, FmtStr) else fmtstr(s, *args, **kwargs)
-                for s in strings
-            ),
-        )
-    ]
-    arr.rows = rows
+    if width is None:
+        width = max_width
+    elif rows and max_width > width:
+        raise ValueError(f"Those strings won't fit for width {width}")
+    arr = FSArray(len(rows), width, *args, **kwargs)
+    arr.rows = [row or blank for row, blank in zip(rows, arr.rows)]
     return arr
 
 
