@@ -34,5 +34,19 @@ jobs:
       run: |
         python -m build -n .
     - name: Test with pytest
+      env:
+        TERM: xterm-256color
+        NO_COLOR: ""
       run: |
-        pytest -s --doctest-modules ./curtsies ./tests
+        # The input and window tests need a terminal on both stdin and stdout.
+        python - <<'PY'
+        import os
+        import pty
+        import sys
+
+        command = [
+            sys.executable, "-m", "pytest", "-s",
+            "--doctest-modules", "./curtsies", "./tests",
+        ]
+        sys.exit(os.waitstatus_to_exitcode(pty.spawn(command)))
+        PY
