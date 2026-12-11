@@ -5,7 +5,8 @@ Curtsies documentation
 
 |curtsiestitle|
 
-Curtsies is a Python 2.6+ & 3.3+ compatible library for interacting with the terminal.
+Curtsies is a terminal library for Python 3.10 or later on POSIX systems.
+See :doc:`quickstart` for platform requirements.
 
 :py:class:`~curtsies.FmtStr` objects are strings formatted with
 colors and styles displayable in a terminal with `ANSI escape sequences <https://en.wikipedia.org/wiki/ANSI_escape_code>`_.
