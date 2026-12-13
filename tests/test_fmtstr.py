@@ -581,6 +581,26 @@ class TestChunkSplitter(unittest.TestCase):
 
 
 class TestFSArray(unittest.TestCase):
+    def test_fsarray_accepts_combining_characters_that_fit(self) -> None:
+        text = "∾\u0333"
+        row = blue(text)
+        array = fsarray([text, row], width=1, fg="red")
+
+        self.assertEqual(array.shape, (2, 1))
+        self.assertEqual(str(array[0]), str(red(text)))
+        self.assertEqual(str(array[1]), str(row))
+
+    def test_fsarray_checks_and_infers_display_width(self) -> None:
+        row = "界界"
+        self.assertEqual(fsarray([row, "abc"]).shape, (2, 4))
+        with self.assertRaisesRegex(ValueError, "won't fit"):
+            fsarray([row], width=3)
+
+    def test_fsarray_keeps_length_fallback_for_control_characters(self) -> None:
+        array = fsarray(["\t"])
+        self.assertEqual(array.shape, (1, 1))
+        self.assertEqual(array[0].s, "\t")
+
     def test_negative_row_indices(self) -> None:
         a = fsarray([red("first"), blue("middle"), green("last")])
         for index in range(-len(a), len(a)):
