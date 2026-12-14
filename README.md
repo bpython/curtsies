@@ -1,7 +1,11 @@
 [![Documentation Status](https://readthedocs.org/projects/curtsies/badge/?version=latest)](https://readthedocs.org/projects/curtsies/?badge=latest)
 ![Curtsies Logo](http://ballingt.com/assets/curtsiestitle.png)
 
-Curtsies is a Python 3.6+ compatible library for interacting with the terminal.
+Curtsies is a terminal library for Python 3.10 or later on POSIX systems.
+It uses the Unix-only `termios` module for terminal input. Native Windows
+Python is not supported; on Windows, install and run Curtsies with Python
+inside Windows Subsystem for Linux (WSL).
+
 This is what using (nearly every feature of) curtsies looks like:
 
 ```python
